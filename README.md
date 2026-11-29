@@ -21,7 +21,9 @@ uvicorn main:app --app-dir src --reload
 - `GET /api/items` returns `200` with a JSON list of items.
 - `POST /api/items` accepts `{"title":"<1-200 chars>"}` and returns `201` with `{"id":<int>,"title":"<title>","done":false}`.
 
-Example curl commands:
+Example curl commands (bash/zsh):
+
+PowerShell equivalent (example): `Invoke-RestMethod http://localhost:8000/healthz`
 
 ```bash
 curl http://localhost:8000/healthz
