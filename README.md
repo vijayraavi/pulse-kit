@@ -12,7 +12,7 @@ python -m venv .venv
 .venv\Scripts\Activate.ps1
 python -m pip install -r requirements-dev.txt
 pytest -q
-uvicorn main:app --app-dir src
+uvicorn main:app --app-dir src --reload
 ```
 
 ## API
