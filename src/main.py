@@ -11,6 +11,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
+from items import router as items_router
 from telemetry import setup_telemetry
 
 STATIC_DIR = Path(__file__).parent / "static"
@@ -18,9 +19,7 @@ STATIC_DIR = Path(__file__).parent / "static"
 app = FastAPI(title="Pulse Kit", version="0.1.0")
 setup_telemetry(app)
 
-# Routers are registered here. Day 3 (cloud agent) adds the items router:
-#   from items import router as items_router
-#   app.include_router(items_router)
+app.include_router(items_router)
 
 
 class HealthResponse(BaseModel):
