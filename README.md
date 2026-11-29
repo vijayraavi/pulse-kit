@@ -5,8 +5,28 @@ A small FastAPI checklist API plus a static UI, served from one container and la
 
 Agent and contributor rules: see `AGENTS.md` and `.github/copilot-instructions.md`.
 
+## Run locally
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install -r requirements-dev.txt
+pytest -q
+uvicorn main:app --app-dir src
+```
+
 ## API
 
 - `GET /healthz` returns `200` with `{"status":"ok","sha":"<git-sha>"}`.
 - `GET /api/items` returns `200` with a JSON list of items.
 - `POST /api/items` accepts `{"title":"<1-200 chars>"}` and returns `201` with `{"id":<int>,"title":"<title>","done":false}`.
+
+Example curl commands:
+
+```bash
+curl http://localhost:8000/healthz
+curl http://localhost:8000/api/items
+curl -X POST http://localhost:8000/api/items \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Learn FastAPI"}'
+```
