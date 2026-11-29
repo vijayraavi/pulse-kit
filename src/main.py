@@ -9,6 +9,7 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
 
 from telemetry import setup_telemetry
 
@@ -22,10 +23,15 @@ setup_telemetry(app)
 #   app.include_router(items_router)
 
 
-@app.get("/healthz")
-def healthz() -> dict[str, str]:
+class HealthResponse(BaseModel):
+    status: str
+    sha: str
+
+
+@app.get("/healthz", response_model=HealthResponse)
+def healthz() -> HealthResponse:
     """Liveness probe. Returns the git SHA the image was built from."""
-    return {"status": "ok", "sha": os.environ.get("GIT_SHA", "dev")}
+    return HealthResponse(status="ok", sha=os.environ.get("GIT_SHA", "dev"))
 
 
 @app.get("/", include_in_schema=False)
