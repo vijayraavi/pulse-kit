@@ -17,10 +17,27 @@
   <ul id="items"></ul>
   <script>
     async function load() {
-      const health = await fetch('/healthz').then(r => r.json());
-      const res = await fetch('/api/items');
+      let sha = 'unknown';
+      try {
+        const healthRes = await fetch('/healthz');
+        if (healthRes.ok) {
+          const health = await healthRes.json();
+          sha = health.sha || sha;
+        }
+      } catch {
+        // keep sha as "unknown"
+      }
+
+      let res;
+      try {
+        res = await fetch('/api/items');
+      } catch {
+        document.getElementById('status').textContent = `API unavailable · build ${sha}`;
+        return;
+      }
+
       document.getElementById('status').textContent =
-        res.ok ? `API ok · build ${health.sha}` : `Items API not available yet (HTTP ${res.status}) · build ${health.sha}`;
+        res.ok ? `API ok · build ${sha}` : `Items API not available yet (HTTP ${res.status}) · build ${sha}`;
       if (!res.ok) return;
       const list = document.getElementById('items');
       list.innerHTML = '';
