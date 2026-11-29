@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pulse Kit</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; }
+    li.done { text-decoration: line-through; color: #666; }
+    #status { color: #666; font-size: .9rem; }
+  </style>
+</head>
+<body>
+  <h1>Pulse Kit</h1>
+  <p id="status">Loading…</p>
+  <form id="add"><input id="title" placeholder="New item" required> <button>Add</button></form>
+  <ul id="items"></ul>
+  <script>
+    async function load() {
+      const health = await fetch('/healthz').then(r => r.json());
+      const res = await fetch('/api/items');
+      document.getElementById('status').textContent =
+        res.ok ? `API ok · build ${health.sha}` : `Items API not available yet (HTTP ${res.status}) · build ${health.sha}`;
+      if (!res.ok) return;
+      const list = document.getElementById('items');
+      list.innerHTML = '';
+      for (const it of await res.json()) {
+        const li = document.createElement('li');
+        li.textContent = it.title;
+        if (it.done) li.className = 'done';
+        list.appendChild(li);
+      }
+    }
+    document.getElementById('add').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const title = document.getElementById('title').value.trim();
+      if (!title) return;
+      await fetch('/api/items', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title }) });
+      document.getElementById('title').value = '';
+      load();
+    });
+    load();
+  </script>
+</body>
+</html>
