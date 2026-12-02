@@ -3,7 +3,7 @@
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field, StrictBool
 
-from store import add_item, get_item, list_items, update_item
+from store import add_item, list_items, update_item
 
 router = APIRouter(prefix="/api/items")
 

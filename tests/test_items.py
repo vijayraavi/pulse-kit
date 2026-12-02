@@ -37,3 +37,11 @@ def test_patch_item_marks_done() -> None:
 
     bad_body = client.patch("/api/items/1", json={"done": "yes"})
     assert bad_body.status_code == 422
+
+
+def test_patch_item_with_missing_done_returns_422() -> None:
+    client.post("/api/items", json={"title": "Buy milk"})
+
+    res = client.patch("/api/items/1", json={})
+
+    assert res.status_code == 422
