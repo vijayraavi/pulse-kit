@@ -31,10 +31,10 @@ def create_item(title: str) -> dict:
 
 
 def update_item_done(item_id: int, done: bool) -> dict:
-    item = get_item(item_id)
-    if item is None:
-        raise HTTPException(status_code=404, detail="Item not found")
-    return update_item(item_id, done=done)
+    try:
+        return update_item(item_id, done=done)
+    except KeyError:
+        raise HTTPException(status_code=404, detail="Item not found") from None
 
 
 @router.get("", response_model=list[ItemResponse])
