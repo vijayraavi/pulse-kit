@@ -27,6 +27,7 @@ def update_item(item_id: int, *, done: bool | None = None, title: str | None = N
     item = get_item(item_id)
     if item is None:
         raise KeyError(f"Item {item_id} not found")
+    # Update only fields supplied by the caller; False is a valid completion state.
     if done is not None:
         item["done"] = done
     if title is not None:

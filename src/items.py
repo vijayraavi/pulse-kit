@@ -49,4 +49,5 @@ def post_item(payload: ItemCreateRequest) -> dict:
 
 @router.patch("/{item_id:int}", response_model=ItemResponse)
 def patch_item(item_id: int, payload: ItemUpdateRequest) -> dict:
+    """Update an item's completion status and return the updated item."""
     return update_item_done(item_id, payload.done)

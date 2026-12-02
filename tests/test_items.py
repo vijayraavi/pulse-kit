@@ -32,8 +32,16 @@ def test_patch_item_marks_done() -> None:
     assert res.status_code == 200
     assert res.json() == {"id": 1, "title": "Buy milk", "done": True}
 
+
+def test_patch_item_unknown_id_returns_404() -> None:
+    client.post("/api/items", json={"title": "Buy milk"})
+
     not_found = client.patch("/api/items/999", json={"done": True})
     assert not_found.status_code == 404
+
+
+def test_patch_item_with_invalid_done_returns_422() -> None:
+    client.post("/api/items", json={"title": "Buy milk"})
 
     bad_body = client.patch("/api/items/1", json={"done": "yes"})
     assert bad_body.status_code == 422
