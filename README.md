@@ -20,6 +20,7 @@ uvicorn main:app --app-dir src --reload
 - `GET /healthz` returns `200` with `{"status":"ok","sha":"<git-sha>"}`.
 - `GET /api/items` returns `200` with a JSON list of items.
 - `POST /api/items` accepts `{"title":"<1-200 chars>"}` and returns `201` with `{"id":<int>,"title":"<title>","done":false}`.
+- `PATCH /api/items/{id}` accepts `{"done":true}` and returns `200` with the updated item; unknown ids return `404` and invalid payloads return `422`.
 
 Example curl commands (bash/zsh):
 

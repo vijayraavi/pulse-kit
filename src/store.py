@@ -23,6 +23,17 @@ def get_item(item_id: int) -> dict | None:
     return None
 
 
+def update_item(item_id: int, *, done: bool | None = None, title: str | None = None) -> dict:
+    item = get_item(item_id)
+    if item is None:
+        raise KeyError(f"Item {item_id} not found")
+    if done is not None:
+        item["done"] = done
+    if title is not None:
+        item["title"] = title
+    return item
+
+
 def reset() -> None:
     global _next_id
     _items.clear()

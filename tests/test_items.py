@@ -23,3 +23,17 @@ def test_post_item_and_list_items_success() -> None:
 def test_post_item_with_empty_title_returns_422() -> None:
     res = client.post("/api/items", json={"title": ""})
     assert res.status_code == 422
+
+
+def test_patch_item_marks_done() -> None:
+    client.post("/api/items", json={"title": "Buy milk"})
+
+    res = client.patch("/api/items/1", json={"done": True})
+    assert res.status_code == 200
+    assert res.json() == {"id": 1, "title": "Buy milk", "done": True}
+
+    not_found = client.patch("/api/items/999", json={"done": True})
+    assert not_found.status_code == 404
+
+    bad_body = client.patch("/api/items/1", json={"done": "yes"})
+    assert bad_body.status_code == 422
