@@ -1,0 +1,62 @@
+# Pulse Kit CI. Job names are the status-check names that Day 7's ruleset requires:
+#   lint, test, build-image
+name: ci
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check .
+      - run: ruff format --check .
+
+  test:
+    name: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - run: pip install -r requirements-dev.txt
+      - run: pytest -q
+
+  build-image:
+    name: build-image
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: [lint, test]
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the container image (no push)
+        run: docker build --build-arg GIT_SHA=${{ github.sha }} -t pulse-kit:${{ github.sha }} .
+      - name: Smoke-test the image
+        run: |
+          docker run -d --name pk -p 8000:8000 pulse-kit:${{ github.sha }}
+          for _ in $(seq 1 20); do curl -fsS http://localhost:8000/healthz && exit 0; sleep 1; done
+          docker logs pk; exit 1
