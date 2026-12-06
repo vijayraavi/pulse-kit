@@ -1,4 +1,4 @@
-# Pulse Kit API + static UI in one small image..
+# Pulse Kit API + static UI in one small image.
 FROM python:3.12-slim
 
 ARG GIT_SHA=dev
