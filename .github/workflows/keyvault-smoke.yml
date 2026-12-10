@@ -1,0 +1,46 @@
+# Proves secretless access: OIDC login (no client secret) and a Key Vault read.
+# Day 8 of the Pulse Kit labs. Day 13 pins every action to a full commit SHA.
+name: keyvault-smoke
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/keyvault-smoke.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  read-secret:
+    name: read-secret
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      id-token: write   # lets the job request a GitHub OIDC token; grants no write access to anything
+      contents: read
+    env:
+      KEY_VAULT_NAME: ${{ vars.KEY_VAULT_NAME }}
+    steps:
+      - name: Show the OIDC subject this job presents (claims only, token masked)
+        run: |
+          token="$(curl -sS -H "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" \
+            "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=api://AzureADTokenExchange" | jq -r .value)"
+          echo "::add-mask::${token}"
+          payload="$(cut -d. -f2 <<<"${token}" | tr '_-' '/+')"
+          while (( ${#payload} % 4 )); do payload+="="; done
+          base64 -d <<<"${payload}" | jq '{iss, aud, sub}'
+      - name: Azure login with OIDC (no client secret)
+        uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Read pulse-greeting from Key Vault without printing it
+        run: |
+          value="$(az keyvault secret show --vault-name "${KEY_VAULT_NAME}" --name pulse-greeting --query value -o tsv)"
+          echo "::add-mask::${value}"
+          test -n "${value}"
+          echo "Read secret pulse-greeting (${#value} characters) from ${KEY_VAULT_NAME}."
+      - name: Show who we are (identity, not secrets)
+        run: az account show --query "{subscription:name, user:user.name, type:user.type}" -o table
