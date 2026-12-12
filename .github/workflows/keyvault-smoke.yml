@@ -4,9 +4,6 @@ name: keyvault-smoke
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: [".github/workflows/keyvault-smoke.yml"]
 
 permissions:
   contents: read
