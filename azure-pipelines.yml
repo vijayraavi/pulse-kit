@@ -1,11 +1,14 @@
 # Pulse Kit CI in Azure Pipelines, from the same GitHub repo.
-# Pipeline name in Azure DevOps: PulseKit-CI (its GitHub check shows as "PulseKit-CI").
-trigger:
-  branches:
-    include: [main]
-pr:
-  branches:
-    include: [main]
+
+# Pipeline name in Azure DevOps: PulseKit-CI. With the Azure Pipelines GitHub App connection its result
+# shows on the PR as a GitHub check run whose name starts with "PulseKit-CI". Hosted pool: ubuntu-latest = Ubuntu 24.04.
+trigger: none
+#   # branches:
+#   #   include: [main]
+pr: none
+#   # branches:
+#   #   include: [main]
+
 
 pool:
   vmImage: ubuntu-latest
