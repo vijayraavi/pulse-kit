@@ -1,7 +1,7 @@
 from fastapi.testclient import TestClient
 
 from main import app
-from store import reset
+from store import reset, update_item
 
 client = TestClient(app)
 
@@ -23,6 +23,14 @@ def test_post_item_and_list_items_success() -> None:
 def test_post_item_with_empty_title_returns_422() -> None:
     res = client.post("/api/items", json={"title": ""})
     assert res.status_code == 422
+
+
+def test_update_item_changes_title() -> None:
+    client.post("/api/items", json={"title": "Buy milk"})
+
+    updated = update_item(1, title="Buy oat milk")
+
+    assert updated["title"] == "Buy oat milk"
 
 
 def test_patch_item_marks_done() -> None:
