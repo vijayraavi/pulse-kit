@@ -32,7 +32,9 @@ stages:
             displayName: Install dependencies
           - script: ruff check . && ruff format --check .
             displayName: Lint
-          - script: pytest -q --cov=src --cov-report=xml --cov-fail-under=95 --junitxml=reports/junit.xml
+          - script: |
+              mkdir -p reports
+              pytest -q --cov=src --cov-report=xml --cov-fail-under=95 --junitxml=reports/junit.xml
             displayName: Test with coverage gate (fails under 95%)
           - task: PublishTestResults@2
             condition: succeededOrFailed()
@@ -51,3 +53,8 @@ stages:
         steps:
           - script: docker build --build-arg GIT_SHA=$(Build.SourceVersion) -t pulse-kit:$(Build.SourceVersion) .
             displayName: Docker build (no push)
+          - script: |
+              docker run -d --name pk -p 8000:8000 pulse-kit:$(Build.SourceVersion)
+              for _ in $(seq 1 20); do curl -fsS http://localhost:8000/healthz && exit 0; sleep 1; done
+              docker logs pk; exit 1
+            displayName: Smoke-test the image
