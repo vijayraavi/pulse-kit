@@ -26,7 +26,8 @@ def test_post_item_with_empty_title_returns_422() -> None:
 
 
 def test_update_item_changes_title() -> None:
-    client.post("/api/items", json={"title": "Buy milk"})
+    create_res = client.post("/api/items", json={"title": "Buy milk"})
+    assert create_res.status_code == 201
 
     updated = update_item(1, title="Buy oat milk")
 
