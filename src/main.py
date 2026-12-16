@@ -39,3 +39,7 @@ def index() -> FileResponse:
 
 
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+from stats import router as stats_router  # noqa: E402
+
+app.include_router(stats_router)
