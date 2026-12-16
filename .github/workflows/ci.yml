@@ -1,5 +1,5 @@
 # Pulse Kit CI. Job names are the status-check names that Day 7's ruleset requires:
-#   lint, test, build-image
+#   lint, test, build-image   (Day 9 adds the coverage gate inside "test", so the ruleset does not change)
 name: ci
 
 on:
@@ -44,7 +44,42 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-dev.txt
       - run: pip install -r requirements-dev.txt
-      - run: pytest -q
+      - name: Test with coverage gate (fails under 95%)
+        run: |
+          mkdir -p reports
+          pytest -q --cov=src --cov-report=term-missing --cov-report=xml --cov-fail-under=95 --junitxml=reports/junit.xml
+      - name: Job summary
+        if: always()
+        run: |
+          echo "### Test results" >> "$GITHUB_STEP_SUMMARY"
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+
+          junit = Path("reports/junit.xml")
+          cov = Path("coverage.xml")
+
+          if junit.exists():
+              s = ET.parse(junit).getroot()
+              s = s if s.tag == "testsuite" else s[0]
+              print(f"tests={s.get('tests')} failures={s.get('failures')} errors={s.get('errors')}")
+          else:
+              print("reports/junit.xml not found")
+
+          if cov.exists():
+              c = ET.parse(cov).getroot()
+              if c.get("line-rate") is not None:
+                  print(f"line coverage={float(c.get('line-rate')) * 100:.1f}%")
+          else:
+              print("coverage.xml not found")
+          PY
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: test-reports
+          path: |
+            reports/junit.xml
+            coverage.xml
 
   build-image:
     name: build-image
