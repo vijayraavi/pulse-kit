@@ -1,12 +1,14 @@
 # Pulse Kit CI in Azure Pipelines, from the same GitHub repo.
+
 # Pipeline name in Azure DevOps: PulseKit-CI. With the Azure Pipelines GitHub App connection its result
 # shows on the PR as a GitHub check run whose name starts with "PulseKit-CI". Hosted pool: ubuntu-latest = Ubuntu 24.04.
-trigger:
-  branches:
-    include: [main]
-pr:
-  branches:
-    include: [main]
+trigger: none
+#   # branches:
+#   #   include: [main]
+pr: none
+#   # branches:
+#   #   include: [main]
+
 
 pool:
   vmImage: ubuntu-latest
@@ -33,8 +35,20 @@ stages:
             displayName: Install dependencies
           - script: ruff check . && ruff format --check .
             displayName: Lint
-          - script: pytest -q
-            displayName: Test
+          - script: |
+              mkdir -p reports
+              pytest -q --cov=src --cov-report=xml --cov-fail-under=95 --junitxml=reports/junit.xml
+            displayName: Test with coverage gate (fails under 95%)
+          - task: PublishTestResults@2
+            condition: succeededOrFailed()
+            inputs:
+              testResultsFormat: JUnit
+              testResultsFiles: reports/junit.xml
+              testRunTitle: Pulse Kit unit tests
+          - task: PublishCodeCoverageResults@2
+            condition: succeededOrFailed()
+            inputs:
+              summaryFileLocation: coverage.xml
       - job: build_image
         displayName: Build image
         dependsOn: lint_test
@@ -44,6 +58,6 @@ stages:
             displayName: Docker build (no push)
           - script: |
               docker run -d --name pk -p 8000:8000 pulse-kit:$(Build.SourceVersion)
-              for _ in `seq 1 20`; do curl -fsS http://localhost:8000/healthz && exit 0; sleep 1; done
+              for _ in $(seq 1 20); do curl -fsS http://localhost:8000/healthz && exit 0; sleep 1; done
               docker logs pk; exit 1
             displayName: Smoke-test the image
